@@ -476,10 +476,13 @@ class LiveNetworkSimulator:
         current_time = self.time_step * 2.0
         active_events = [] if ignore_events else self.event_repo.get_active_events(current_time)
 
+        # First pass: Physics
+        links_to_predict = []
+        features_batch = []
+        
         for link, state in self.link_states.items():
             cap = state["capacity"]
 
-            # Apply active event effects physically
             is_failed = False
             for e in active_events:
                 if e["type"] == "network_failure" and (link in e["affected_links"] or (link[1], link[0]) in e["affected_links"]):
@@ -505,7 +508,6 @@ class LiveNetworkSimulator:
             if queue > 0.8:
                 loss = (queue - 0.8) * 0.5
                 
-            # fetch base delay
             delay = 2.0
             for l in self.bidi_links:
                 if l["src"] == link[0] and l["dst"] == link[1]:
@@ -519,20 +521,20 @@ class LiveNetworkSimulator:
             state["loss"] = loss
             state["latency"] = lat
             
-            # Continuous ML Evaluation
             if self.model and self.preprocessor:
-                link_snap = {
-                    "queue_utilization": queue,
-                    "delay_ms": lat,
-                    "packet_loss": loss
-                }
-                # The synthetic M3 model expects exactly these 3 features
+                link_snap = {"queue_utilization": queue, "delay_ms": lat, "packet_loss": loss}
                 features = self.preprocessor.extract_features(link_snap)
-                scaled = self.preprocessor.transform([features])
-                predicted_cost = float(self.model.predict(scaled)[0])
-                state["cost"] = max(1.0, predicted_cost)
+                features_batch.append(features)
+                links_to_predict.append(state)
             else:
                 state["cost"] = 10.0 + (queue * 1000.0) + (lat * 5.0) + (loss * 5000.0)
+                
+        # Second pass: Batch ML Prediction
+        if self.model and self.preprocessor and features_batch:
+            scaled_batch = self.preprocessor.transform(features_batch)
+            predictions = self.model.predict(scaled_batch)
+            for state, pred_cost in zip(links_to_predict, predictions):
+                state["cost"] = max(1.0, float(pred_cost))
                 
         # 4. Partial rerouting based on new ML costs
         # NOTE: event_repo / context_layer / di_module are NOT re-initialised here
@@ -569,11 +571,14 @@ class LiveNetworkSimulator:
             "links": cost_links
         })
         
-        # Save routing decision for temporal analysis
-        if "DC1_to_DC4" in self.flows:
-            p_info = self.flows["DC1_to_DC4"]["paths"]
+        # Save routing decision for temporal analysis — log ALL active flows
+        for fid, fdata in self.flows.items():
+            p_info = fdata.get("paths", [])
+            if not p_info:
+                continue
             decision = {
                 "timestamp": timestamp,
+                "flow_id": fid,
                 "action": "PARTIAL_REROUTE" if len(p_info) > 1 else "STABLE",
                 "current_path": p_info[0]["path"] if p_info else [],
                 "current_paths_partial": p_info,

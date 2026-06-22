@@ -5,6 +5,7 @@ from live_engine import LiveNetworkSimulator, append_live_snapshot, clear_live_l
 import theme_engine as te
 
 
+@st.fragment
 def draw_live_dashboard():
     if "live_sim" not in st.session_state:
         st.session_state.live_sim = LiveNetworkSimulator()
@@ -32,12 +33,12 @@ def draw_live_dashboard():
         "load_level": map_throughput_to_load(total_throughput)
     }
     
-    te.section_header("Live Network Operations", "Hybrid Mesh + Hierarchical Spine-Leaf | Real-time ML Evaluation & Partial Rerouting", icon="🔴")
+    te.section_header("Live Network Operations", "Hybrid Mesh + Hierarchical Spine-Leaf | Real-time ML Evaluation & Partial Rerouting", icon="")
     
     col1, col2 = st.columns([1, 3])
     
     with col1:
-        st.markdown("### 🎛️ Dynamic Routing Control")
+        st.markdown("### Dynamic Routing Control")
         st.markdown("<p style='color:var(--text-muted); font-size:0.8rem;'>Select custom Source/Destination pairs and inject traffic to see partial routing automatically optimize the core paths.</p>", unsafe_allow_html=True)
         
         dc_map = {
@@ -102,7 +103,7 @@ def draw_live_dashboard():
         st.markdown(f"<div style='color:{c2_color}; font-size:0.85rem; font-weight:bold; margin-bottom:1rem; font-family:var(--font-display);'>Routing: {s2}</div>", unsafe_allow_html=True)
 
         # ── Scenario Orchestration (Context-Aware Events) ──
-        st.markdown("#### 📅 Scenario Orchestration")
+        st.markdown("#### Scenario Orchestration")
         with st.expander("Add Context-Aware Event"):
             ev_type = st.selectbox("Event Type", ["traffic_burst", "network_failure", "future_congestion"])
             ev_sev = st.slider("Severity", 0.0, 1.0, 0.8)
@@ -128,31 +129,31 @@ def draw_live_dashboard():
         play_speed = st.slider("Simulation Speed", 0.5, 5.0, 1.0, 0.5)
 
         st.markdown("---")
-        if st.button("▶️ Start / ⏸️ Pause", use_container_width=True):
+        if st.button("Start / Pause", use_container_width=True):
             st.session_state.is_running = not st.session_state.is_running
             if st.session_state.is_running:
                 st.session_state.show_live_analysis = False
             
-        if st.button("🔄 Reset Engine", use_container_width=True):
+        if st.button("Reset Engine", use_container_width=True):
             st.session_state.live_sim = LiveNetworkSimulator()
             st.session_state.is_running = False
             st.session_state.show_live_analysis = False
             st.rerun()
 
-        if st.button("🗑️ Clear Telemetry Log", use_container_width=True, type="secondary"):
+        if st.button("Clear Telemetry Log", use_container_width=True, type="secondary"):
             clear_live_log()
             # Also reset in-memory history on the current engine
             sim.history = {"snapshots": [], "costs": [], "routing": []}
-            st.success("✅ Telemetry log cleared.")
+            st.success("Telemetry log cleared.")
             st.rerun()
 
         if not st.session_state.is_running:
             st.markdown("---")
-            if st.button("📊 Generate Performance Analysis", use_container_width=True):
+            if st.button("Generate Performance Analysis", use_container_width=True):
                 st.session_state.show_live_analysis = True
                 
         if st.session_state.get("show_live_analysis") and not st.session_state.is_running:
-            st.markdown("### 📈 Real-Time Engine Report")
+            st.markdown("### Real-Time Engine Report")
             
             max_util = 0.0
             max_lat = 0.0
@@ -179,7 +180,7 @@ def draw_live_dashboard():
                         
             history = sim.history.get("snapshots", [])
             if len(history) > 1:
-                st.markdown("#### 📊 Temporal Telemetry Trends")
+                st.markdown("#### Temporal Telemetry Trends")
                 import pandas as pd
                 time_data = []
                 for snap in history:
@@ -197,7 +198,7 @@ def draw_live_dashboard():
                 st.line_chart(df)
 
             # ── XAI Decision Intelligence Summary (human-readable) ──
-            st.markdown("#### 🧠 XAI Decision Intelligence Logs")
+            st.markdown("#### XAI Decision Intelligence Logs")
             logs = sim.di_module.get_latest_logs(limit=2)
             if logs:
                 for log in logs:

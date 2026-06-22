@@ -8,7 +8,7 @@ import theme_engine as te
 def draw_simulation_lab(scenario):
     """Render the simulation lab."""
 
-    te.section_header("Traffic Simulation Lab", "Run network simulations using the built-in Python routing and ML inference engine.", icon="⚡")
+    te.section_header("Traffic Simulation Lab", "Run network simulations using the built-in Python routing and ML inference engine.", icon="")
 
     # Main Simulation container
     st.markdown(f"""
@@ -16,7 +16,7 @@ def draw_simulation_lab(scenario):
                 padding: 2rem; border-radius: 1rem; border: 1px solid rgba(0, 212, 255, 0.3);
                 margin-bottom: 1.5rem;">
         <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
-            <span style="font-size: 2.2rem;">🐍</span>
+            <div style="width:42px;height:42px;background:rgba(0, 212, 255, 0.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent-1);font-family:var(--font-display);">SIM</div>
             <div>
                 <div style="font-weight: 700; color: var(--accent-1); font-size: 1.3rem; font-family: var(--font-display);">Python Simulation Engine</div>
                 <div style="color: var(--text-muted); font-size: 0.9rem;">NetworkX Graph Solver • Machine Learning Inference • Real-time Metrics</div>
@@ -43,7 +43,7 @@ def draw_simulation_lab(scenario):
     </div>
     """, unsafe_allow_html=True)
 
-    if st.button("🚀 Run Python Network Simulation", key="run_nx", use_container_width=True):
+    if st.button("Run Python Network Simulation", key="run_nx", use_container_width=True):
         with st.spinner("Simulating network traffic and running ML inference..."):
             try:
                 start = time.time()
@@ -52,54 +52,62 @@ def draw_simulation_lab(scenario):
                 save_simulation_results(runtime, costs, routing, base_runtime, base_routing)
                 elapsed = time.time() - start
 
-                st.success(f"✅ Simulation complete in {elapsed:.2f}s!")
-                
-                # Compute summary variables first
+                # Compute summary variables
                 n_snaps = len(runtime.get("snapshots", []))
                 n_decisions = len(routing.get("decisions", []))
                 classified = costs.get("classified_scenario", "unknown")
 
-                st.markdown(f"""
-                <div style="background: rgba(0, 255, 136, 0.1); padding: 1rem; border-radius: 0.5rem; border: 1px solid rgba(0, 255, 136, 0.3); margin-bottom: 1rem;">
-                    <div style="color: var(--accent-3); font-weight: 700; margin-bottom: 0.5rem; font-family: var(--font-display);">🎯 Analysis Ready</div>
-                    <div style="color: var(--text-muted); font-size: 0.85rem;">
-                        The network was classified as <b>{classified.upper()}</b>. 
-                        New routing decisions ({n_decisions}) have been generated using the ML model.
-                    </div>
-                </div>
-                """, unsafe_allow_html=True)
-
-                # Show metrics
-                cols = st.columns(3)
-                with cols[0]:
-                    te.metric_card("Snapshots", str(n_snaps), icon="📸", color=te.COLORS["accent_1"], idx=0)
-                with cols[1]:
-                    te.metric_card("Routing Decisions", str(n_decisions), icon="🧠", color=te.COLORS["accent_2"], idx=1)
-                with cols[2]:
-                    te.metric_card("Classification", classified.upper(), icon="🏷️", color=te.COLORS["warning"] if "congest" in classified else te.COLORS["success"], idx=2)
-
-                st.session_state["active_tab_label"] = "⚡ Simulation Lab"
+                st.session_state["sim_results"] = {
+                    "elapsed": elapsed,
+                    "n_snaps": n_snaps,
+                    "n_decisions": n_decisions,
+                    "classified": classified
+                }
+                st.session_state["active_tab_label"] = "Simulation Lab"
                 st.rerun()
             except Exception as e:
                 st.error(f"Simulation error: {str(e)}")
 
+    # Display results if available
+    if "sim_results" in st.session_state:
+        res = st.session_state["sim_results"]
+        st.success(f"Simulation complete in {res['elapsed']:.2f}s!")
+        
+        st.markdown(f"""
+        <div style="background: rgba(0, 255, 136, 0.1); padding: 1rem; border-radius: 0.5rem; border: 1px solid rgba(0, 255, 136, 0.3); margin-bottom: 1rem;">
+            <div style="color: var(--accent-3); font-weight: 700; margin-bottom: 0.5rem; font-family: var(--font-display);">Analysis Ready</div>
+            <div style="color: var(--text-muted); font-size: 0.85rem;">
+                The network was classified as <b>{res['classified'].upper()}</b>. 
+                New routing decisions ({res['n_decisions']}) have been generated using the ML model.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        cols = st.columns(3)
+        with cols[0]:
+            te.metric_card("Snapshots", str(res['n_snaps']), icon="", color=te.COLORS["accent_1"], idx=0)
+        with cols[1]:
+            te.metric_card("Routing Decisions", str(res['n_decisions']), icon="", color=te.COLORS["accent_2"], idx=1)
+        with cols[2]:
+            te.metric_card("Classification", res['classified'].upper(), icon="", color=te.COLORS["warning"] if "congest" in res['classified'] else te.COLORS["success"], idx=2)
+
     st.markdown("---")
 
     # Scenario details
-    st.markdown("### 📋 Scenario Configuration")
+    st.markdown("### Scenario Configuration")
     config = SCENARIO_CONFIG.get(scenario, {})
 
     detail_cols = st.columns(4)
     with detail_cols[0]:
-        te.metric_card("Traffic Rate", f"{config.get('traffic_rate_pps', 200)} pps", icon="📊", color=te.COLORS["accent_1"], idx=0)
+        te.metric_card("Traffic Rate", f"{config.get('traffic_rate_pps', 200)} pps", icon="", color=te.COLORS["accent_1"], idx=0)
     with detail_cols[1]:
         n_overrides = len(config.get("link_overrides", {}))
-        te.metric_card("Link Overrides", f"{n_overrides} links", icon="🔗", color=te.COLORS["warning"] if n_overrides > 0 else te.COLORS["success"], idx=1)
+        te.metric_card("Link Overrides", f"{n_overrides} links", icon="", color=te.COLORS["warning"] if n_overrides > 0 else te.COLORS["success"], idx=1)
     with detail_cols[2]:
         n_events = len(config.get("events", []))
-        te.metric_card("Events Scheduled", f"{n_events} events", icon="📅", color=te.COLORS["danger"] if n_events > 0 else te.COLORS["success"], idx=2)
+        te.metric_card("Events Scheduled", f"{n_events} events", icon="", color=te.COLORS["danger"] if n_events > 0 else te.COLORS["success"], idx=2)
     with detail_cols[3]:
         path_str = "→".join(str(n+1) for n in config.get("initial_path", [0,1,2,3,4,5,6,7]))
         is_alt = config.get("initial_path") == [0,1,2,8,9,4,5,6,7]
-        te.metric_card("Initial Path", f"{'ALT' if is_alt else 'PRIMARY'}", icon="🗺️", color=te.COLORS["accent_2"] if is_alt else te.COLORS["accent_1"], idx=3)
+        te.metric_card("Initial Path", f"{'ALT' if is_alt else 'PRIMARY'}", icon="", color=te.COLORS["accent_2"] if is_alt else te.COLORS["accent_1"], idx=3)
 

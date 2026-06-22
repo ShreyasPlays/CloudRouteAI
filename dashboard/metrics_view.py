@@ -65,7 +65,7 @@ def draw_metrics_chart(runtime_data):
     with dl_col1:
         try:
             st.download_button(
-                "📥 Download Throughput Graph (PNG)",
+                "Download Throughput Graph (PNG)",
                 data=fig_thru.to_image(format="png", width=1200, height=600, scale=2),
                 file_name="throughput_graph.png",
                 mime="image/png",
@@ -76,7 +76,7 @@ def draw_metrics_chart(runtime_data):
     with dl_col2:
         try:
             st.download_button(
-                "📥 Download Health Graph (PNG)",
+                "Download Health Graph (PNG)",
                 data=fig_health.to_image(format="png", width=1200, height=600, scale=2),
                 file_name="health_graph.png",
                 mime="image/png",
@@ -87,7 +87,7 @@ def draw_metrics_chart(runtime_data):
 
 def draw_link_details(runtime_data, timestamp):
     """Display detailed metrics for all links at a specific timestamp."""
-    st.markdown("### 🔗 Link Intelligence")
+    st.markdown("### Link Intelligence")
     
     if not runtime_data or "snapshots" not in runtime_data:
         st.info("No link data available.")

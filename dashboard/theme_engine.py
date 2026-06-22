@@ -33,10 +33,17 @@ COLORS = {
 # ──────────────────────────────────────────────────────────────────
 def inject_global_css():
     """Inject the complete Cyber Navy CSS system into the Streamlit app."""
-    st.markdown("""
+    st.html("""
 <style>
 /* ── Google Fonts ── */
 @import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+/* ── Anti-flicker: pin dark colour at the very root of the DOM ── */
+/* This fires before any Streamlit JS, preventing the white flash on reruns */
+html, body {
+    background-color: #050d1a !important;
+    color: #e2e8f0 !important;
+}
 
 /* ── CSS Custom Properties ── */
 :root {
@@ -65,6 +72,8 @@ header {visibility: hidden !important;}
     background: linear-gradient(145deg, var(--bg-primary) 0%, #081425 50%, var(--bg-primary) 100%) !important;
     font-family: var(--font-body) !important;
     color: var(--text-primary) !important;
+    /* No transition — prevents dim→bright animation on rerun */
+    transition: none !important;
 }
 .main .block-container {
     padding-top: 1rem !important;
@@ -201,7 +210,7 @@ p, span, div, label {
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
     text-align: center;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    animation: slideUp 0.6s ease-out both;
+    /* no entrance animation — prevents flicker on reruns */
     position: relative;
     overflow: hidden;
 }
@@ -232,7 +241,8 @@ p, span, div, label {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     margin-bottom: 0.3rem;
-    animation: glowPulse 3s ease-in-out infinite;
+    /* Static glow — no animation that dims/brightens on rerun */
+    filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.45));
 }
 .cn-metric-label {
     font-size: 0.75rem;
@@ -250,62 +260,76 @@ p, span, div, label {
 
 /* ── Glass Panel ── */
 .cn-glass-panel {
-    background: rgba(13, 27, 46, 0.5);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: rgba(13, 27, 46, 0.4);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(0, 212, 255, 0.08);
     border-radius: 16px;
     padding: 1.5rem;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-    animation: fadeIn 0.5s ease-out both;
+    /* no entrance animation — prevents flicker on reruns */
 }
 .cn-glass-panel:hover {
     border-color: rgba(0, 212, 255, 0.15);
+    box-shadow: 0 8px 32px rgba(0, 212, 255, 0.05);
 }
 
 /* ── Nav Items ── */
 .cn-nav-item {
-    padding: 0.7rem 1rem;
+    padding: 0.75rem 1rem;
     border-radius: 10px;
-    margin-bottom: 0.3rem;
     color: var(--text-muted);
-    font-size: 0.88rem;
-    font-weight: 500;
     font-family: var(--font-display);
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 500;
+    font-size: 0.88rem;
+    margin-bottom: 0.4rem;
+    transition: all 0.25s;
     cursor: pointer;
-    text-decoration: none !important;
+    border: 1px solid transparent;
 }
 .cn-nav-item:hover {
-    background: rgba(0, 212, 255, 0.08);
     color: var(--accent-1);
-    padding-left: 1.2rem;
+    background: rgba(0, 212, 255, 0.05);
 }
 .cn-nav-active {
-    background: rgba(0, 212, 255, 0.12) !important;
     color: var(--accent-1) !important;
-    border-left: 3px solid var(--accent-1);
-    box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.05);
+    background: rgba(0, 212, 255, 0.12) !important;
+    font-weight: 600 !important;
+    border-color: rgba(0, 212, 255, 0.2) !important;
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
 }
 
 /* ── Status Badges ── */
 .cn-badge {
-    padding: 0.25rem 0.7rem;
-    border-radius: 9999px;
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
     font-size: 0.7rem;
     font-weight: 700;
     font-family: var(--font-display);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    display: inline-block;
 }
-.cn-badge-healthy { background: rgba(0, 255, 136, 0.1); color: var(--accent-3); border: 1px solid rgba(0, 255, 136, 0.3); }
-.cn-badge-active  { background: rgba(0, 212, 255, 0.1); color: var(--accent-1); border: 1px solid rgba(0, 212, 255, 0.3); }
-.cn-badge-alert   { background: rgba(245, 158, 11, 0.1); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
-.cn-badge-danger  { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+.cn-badge-healthy {
+    background: rgba(0, 255, 136, 0.1);
+    color: var(--accent-3);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+}
+.cn-badge-active {
+    background: rgba(0, 212, 255, 0.1);
+    color: var(--accent-1);
+    border: 1px solid rgba(0, 212, 255, 0.2);
+}
+.cn-badge-warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+}
+.cn-badge-danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
 
 /* ── Gradient Divider ── */
 .cn-divider {
@@ -330,11 +354,7 @@ p, span, div, label {
     background: rgba(13, 27, 46, 0.6);
 }
 
-/* ── Staggered Column Reveal ── */
-[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) { animation: slideUp 0.5s ease-out 0.0s both; }
-[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { animation: slideUp 0.5s ease-out 0.1s both; }
-[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) { animation: slideUp 0.5s ease-out 0.2s both; }
-[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(4) { animation: slideUp 0.5s ease-out 0.3s both; }
+/* ── Column layout — stable, no entrance animation to prevent flicker ── */
 
 /* ── Expander Styling ── */
 [data-testid="stExpander"] {
@@ -354,41 +374,29 @@ hr {
 }
 
 /* ══════════ ANIMATION KEYFRAMES ══════════ */
-
-@keyframes slideUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes glowPulse {
-    0%, 100% { filter: drop-shadow(0 0 4px rgba(0, 212, 255, 0.3)); }
-    50%      { filter: drop-shadow(0 0 12px rgba(0, 212, 255, 0.6)); }
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
+/* NOTE: slideUp, fadeIn and glowPulse removed — they restart on every
+   st.rerun(), creating a dim→bright flicker visible across all tabs. */
 
 @keyframes breathe {
-    0%, 100% { background-position: 0% 0%; opacity: 0.6; }
-    50%      { background-position: 0% 100%; opacity: 1; }
+    /* opacity stays constant at 0.8 — no dim/bright oscillation */
+    0%, 100% { background-position: 0% 0%; opacity: 0.8; }
+    50%      { background-position: 0% 100%; opacity: 0.8; }
 }
 
 </style>
-""", unsafe_allow_html=True)
+""")
 
 
 # ──────────────────────────────────────────────────────────────────
 # Reusable Components
 # ──────────────────────────────────────────────────────────────────
 
-def metric_card(title, value, icon="📊", color=None, idx=0):
+def metric_card(title, value, icon="", color=None, idx=0):
     """Render a premium animated metric card."""
     delay = idx * 0.1
     accent = color or COLORS["accent_1"]
     st.markdown(f"""
-    <div class="cn-metric-card" style="animation-delay: {delay}s; --card-accent: {accent};">
+    <div class="cn-metric-card" style="--card-accent: {accent};">
         <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg, {accent}, var(--accent-2));opacity:0.9;"></div>
         <div class="cn-metric-icon">{icon}</div>
         <div class="cn-metric-value">{value}</div>

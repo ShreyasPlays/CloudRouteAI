@@ -96,27 +96,27 @@ def draw_topology_lab(timestamp, routing_data, ml_data, runtime_data):
 
         if ntype == "source":
             color = {"background": "#00d4ff", "border": "#38bdf8", "highlight": {"background": "#00d4ff", "border": "#00d4ff"}}
-            icon_char = "📡"
+            icon_char = ""
             shape = "dot"
         elif ntype == "destination":
             color = {"background": "#00ff88", "border": "#34d399", "highlight": {"background": "#00ff88", "border": "#00ff88"}}
-            icon_char = "☁️"
+            icon_char = ""
             shape = "dot"
         elif ntype == "junction":
             color = {"background": "#38bdf8", "border": "#22d3ee", "highlight": {"background": "#38bdf8", "border": "#38bdf8"}}
-            icon_char = "🔀"
+            icon_char = ""
             shape = "dot"
         elif ntype == "alternate":
             color = {"background": "#7c3aed", "border": "#a78bfa", "highlight": {"background": "#7c3aed", "border": "#7c3aed"}}
-            icon_char = "🔄"
+            icon_char = ""
             shape = "dot"
         elif ntype == "congestion":
             color = {"background": "#f59e0b", "border": "#fb923c", "highlight": {"background": "#f59e0b", "border": "#f59e0b"}}
-            icon_char = "⚡"
+            icon_char = ""
             shape = "dot"
         else:
             color = {"background": "#132238", "border": "#00d4ff", "highlight": {"background": "#132238", "border": "#00d4ff"}}
-            icon_char = "🖥️"
+            icon_char = ""
             shape = "dot"
 
         # Override for failure scenario
@@ -135,7 +135,7 @@ def draw_topology_lab(timestamp, routing_data, ml_data, runtime_data):
             "font": {"color": "#e2e8f0", "size": 11, "face": "Exo 2, DM Sans, sans-serif"},
             "borderWidth": 2,
             "shadow": {"enabled": True, "color": color["background"], "size": 15, "x": 0, "y": 0},
-            "title": f"<b>Node {nid}</b><br>Type: {ntype.upper()}<br>{icon_char}",
+            "title": f"<b>Node {nid}</b><br>Type: {ntype.upper()}",
         })
 
     edges_json = []
@@ -179,7 +179,7 @@ def draw_topology_lab(timestamp, routing_data, ml_data, runtime_data):
             "width": width,
             "dashes": dashes,
             "smooth": {"type": "curvedCW", "roundness": 0.1} if (u, v) in [(3, 9), (10, 5)] else False,
-            "title": f"<b>Link {u} → {v}</b><br>Cost: {cost:.1f}<br>Throughput: {thru:.2f} Mbps<br>Loss: {loss:.1f}%<br>Delay: {delay:.1f}ms<br>{'🟢 ACTIVE' if is_active else '⚪ IDLE'}",
+            "title": f"<b>Link {u} → {v}</b><br>Cost: {cost:.1f}<br>Throughput: {thru:.2f} Mbps<br>Loss: {loss:.1f}%<br>Delay: {delay:.1f}ms<br>{'ACTIVE' if is_active else 'IDLE'}",
             "arrows": {"to": {"enabled": True, "scaleFactor": 0.5}},
         })
 

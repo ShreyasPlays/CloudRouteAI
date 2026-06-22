@@ -3,7 +3,7 @@ import time
 import theme_engine as te
 
 def draw_devices_dashboard():
-    te.section_header("Devices & Telemetry", "Real-Time Distributed Telemetry Dashboard", icon="🖥️")
+    te.section_header("Devices & Telemetry", "Real-Time Distributed Telemetry Dashboard", icon="")
     
     # Load client telemetry
     import sys
@@ -25,7 +25,7 @@ def draw_devices_dashboard():
     tc1, tc2 = st.columns([1, 2])
     
     with tc1:
-        st.markdown("#### 📡 Traffic Demand Overview")
+        st.markdown("#### Traffic Demand Overview")
         
         st.markdown(f"""
         <div style="background:rgba(5, 13, 26, 0.6); padding:1.5rem; border-radius:0.75rem; border:1px solid rgba(0, 212, 255, 0.15); border-left:4px solid var(--accent-1);">
@@ -39,7 +39,7 @@ def draw_devices_dashboard():
         """, unsafe_allow_html=True)
         
     with tc2:
-        st.markdown("#### 🖥️ Connected Client Agents")
+        st.markdown("#### Connected Client Agents")
         
         if active_clients:
             table_rows = []
@@ -58,10 +58,10 @@ def draw_devices_dashboard():
                 )
             
             st.markdown(
-                "| Device ID | Current Throughput | Upload Rate | Download Rate | Active Conn | Last Seen |\\n"
-                "| :--- | :--- | :--- | :--- | :--- | :--- |\\n" + 
-                "\\n".join(table_rows),
+                "| Device ID | Current Throughput | Upload Rate | Download Rate | Active Conn | Last Seen |\n"
+                "| :--- | :--- | :--- | :--- | :--- | :--- |\n" + 
+                "\n".join(table_rows),
                 unsafe_allow_html=True
             )
         else:
-            st.info("💡 **Awaiting Client Connections** — Run `python agent.py` on client devices to send telemetry.")
+            st.info("Awaiting Client Connections — Run agent.py on client devices to send telemetry.")

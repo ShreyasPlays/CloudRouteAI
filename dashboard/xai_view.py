@@ -45,7 +45,7 @@ def draw_xai_tab(sim):
     current_time = sim.time_step * 2.0
     import theme_engine as te
 
-    te.section_header("Explainable AI (XAI) Center", "Observational layer — explains routing decisions in plain English. Does not influence the routing engine.", icon="🧠")
+    te.section_header("Explainable AI (XAI) Center", "Observational layer — explains routing decisions in plain English. Does not influence the routing engine.", icon="")
 
     st.markdown(f"""
     <div style="text-align: right; margin-top: -1rem; margin-bottom: 1.5rem;">
@@ -55,7 +55,7 @@ def draw_xai_tab(sim):
     """, unsafe_allow_html=True)
 
     # ── Flow selector ──
-    st.markdown("### 📡 Active Live Traffic Flow Selector")
+    st.markdown("### Active Live Traffic Flow Selector")
     flow_id = st.selectbox(
         "Select Traffic Flow to Explain",
         ["flow_1", "flow_2"],
@@ -65,7 +65,7 @@ def draw_xai_tab(sim):
 
     xai_data = get_live_xai_metrics(current_time, flow_id, sim)
     if not xai_data:
-        st.warning("⚠️ **Awaiting Telemetry** — Start the Live Simulator and inject traffic first.")
+        st.warning("Awaiting Telemetry — Start the Live Simulator and inject traffic first.")
         return
 
     # ── Historical time selector ──
@@ -74,7 +74,7 @@ def draw_xai_tab(sim):
     if flow_logs:
         ts_options = sorted(set(l["timestamp"] for l in flow_logs), reverse=True)
         if len(ts_options) > 1:
-            st.markdown("#### ⏱️ Decision Timeline")
+            st.markdown("#### Decision Timeline")
             st.caption("Review past routing decisions for this flow.")
             sel_ts = st.select_slider(
                 "View decision at time:",
@@ -97,7 +97,6 @@ def draw_xai_tab(sim):
                     border: 1px solid rgba(0, 212, 255, 0.08); height: 100%;
                     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
-                <span style="font-size: 1.2rem;">🛣️</span>
                 <span style="font-size: 1.05rem; font-weight: 600; color: var(--text-primary); font-family: var(--font-display);">Selected Active Route</span>
             </div>
             <div style="background: rgba(5, 13, 26, 0.6); padding: 1rem; border-radius: 0.6rem;
@@ -128,7 +127,6 @@ def draw_xai_tab(sim):
                     border: 1px solid rgba(0, 212, 255, 0.08); border-left: 5px solid var(--accent-3);
                     height: 100%; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                <span style="font-size: 1.2rem;">🎯</span>
                 <span style="font-size: 1.05rem; font-weight: 600; color: var(--accent-3); font-family: var(--font-display);">Selection Summary Rationale</span>
             </div>
             <p style="font-size: 0.95rem; color: var(--text-primary); line-height: 1.6; margin: 0;">
@@ -155,7 +153,7 @@ def draw_xai_tab(sim):
     # ───────────────────────────────────────────────────
     if xai_data.get("traffic_split_explanation"):
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown("### 🔀 Traffic Split Breakdown")
+        st.markdown("### Traffic Split Breakdown")
         st.markdown(
             "<p style='color:var(--text-muted); font-size:0.8rem; margin-top:-0.5rem;'>"
             "Detailed view of how traffic is distributed across data centres and paths.</p>",
@@ -166,7 +164,6 @@ def draw_xai_tab(sim):
                     border: 1px solid rgba(0, 212, 255, 0.08); border-left: 5px solid var(--warning);
                     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                <span style="font-size: 1.2rem;">📊</span>
                 <span style="font-size: 1.05rem; font-weight: 600; color: var(--warning); font-family: var(--font-display);">Multi-Path Distribution</span>
             </div>
         </div>
@@ -180,7 +177,7 @@ def draw_xai_tab(sim):
     c_col1, c_col2 = st.columns([1.1, 0.9])
 
     with c_col1:
-        st.markdown("### 📊 Metric Contributions to Final Decision")
+        st.markdown("### Metric Contributions to Final Decision")
         st.markdown(
             "<p style='color:var(--text-muted); font-size:0.8rem; margin-top:-0.5rem;'>"
             "Decomposition of the routing cost parameters driving this selection.</p>",
@@ -215,7 +212,6 @@ def draw_xai_tab(sim):
                     border: 1px solid rgba(0, 212, 255, 0.08); border-left: 5px solid var(--danger);
                     height: 100%; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);">
             <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                <span style="font-size: 1.2rem;">🚫</span>
                 <span style="font-size: 1.05rem; font-weight: 600; color: var(--danger); font-family: var(--font-display);">Rejected Path Rationale</span>
             </div>
             <p style="font-size: 0.95rem; color: var(--text-primary); line-height: 1.6; margin: 0;">
@@ -228,7 +224,7 @@ def draw_xai_tab(sim):
     # ROW 5: Candidate Route Comparison Table
     # ───────────────────────────────────────────────────
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("### 📋 Candidate Route Comparison")
+    st.markdown("### Candidate Route Comparison")
     st.markdown(
         "<p style='color:var(--text-muted); font-size:0.8rem; margin-top:-0.5rem;'>"
         "Evaluations for all physical path candidates considered by the routing core.</p>",
@@ -242,7 +238,7 @@ def draw_xai_tab(sim):
                      if is_sel else "background: rgba(5, 13, 26, 0.2);")
         status_color = "var(--accent-3)" if is_sel else "var(--text-muted)"
         status_weight = "bold" if is_sel else "normal"
-        sel_label = "✅ Selected" if is_sel else "❌ Bypassed"
+        sel_label = "Selected" if is_sel else "Bypassed"
 
         table_rows.append(f"""<tr style="{bg_style} border-bottom: 1px solid rgba(0,212,255,0.05);">
 <td style="padding: 0.75rem 1rem; color: {status_color}; font-weight: {status_weight}; font-family: var(--font-display);">{sel_label}</td>
@@ -283,7 +279,7 @@ box-shadow: 0 4px 20px rgba(0,0,0,0.25); background: rgba(13, 27, 46, 0.4);">
     # ───────────────────────────────────────────────────
     # ROW 6: Future Event Impact Analysis
     # ───────────────────────────────────────────────────
-    st.markdown("<br>### 📅 Context-Aware Event Impact", unsafe_allow_html=True)
+    st.markdown("<br>### Context-Aware Event Impact", unsafe_allow_html=True)
     event = xai_data["event"]
 
     if event:
@@ -305,7 +301,6 @@ box-shadow: 0 4px 20px rgba(0,0,0,0.25); background: rgba(13, 27, 46, 0.4);">
                     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <span style="font-size: 1.25rem;">🚨</span>
                     <span style="font-weight: 700; color: var(--text-primary); font-size: 1.1rem; font-family: var(--font-display);">{event['type']} event detected</span>
                 </div>
                 <span style="background: rgba(239, 68, 68, 0.15); color: {status_color}; font-weight: bold;
@@ -348,7 +343,6 @@ box-shadow: 0 4px 20px rgba(0,0,0,0.25); background: rgba(13, 27, 46, 0.4);">
         <div style="background: rgba(0, 255, 136, 0.05); padding: 1.25rem; border-radius: 1rem;
                     border: 1px solid rgba(0, 255, 136, 0.2); display: flex; align-items: center;
                     gap: 0.75rem; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
-            <span style="font-size: 1.5rem;">✅</span>
             <div>
                 <div style="font-weight: 700; color: var(--accent-3); font-size: 0.95rem; font-family: var(--font-display);">Stable Network State</div>
                 <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.1rem;">
@@ -358,3 +352,197 @@ box-shadow: 0 4px 20px rgba(0,0,0,0.25); background: rgba(13, 27, 46, 0.4);">
         </div>
         """, unsafe_allow_html=True)
 
+    # ───────────────────────────────────────────────────
+    # ROW 7: XAI Chatbot — Statistical Q&A
+    # ───────────────────────────────────────────────────
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("### Network Intelligence Assistant")
+    st.markdown(
+        "<p style='color:var(--text-muted); font-size:0.8rem; margin-top:-0.5rem;'>"
+        "Ask questions about current network statistics, routing decisions, and simulation state.</p>",
+        unsafe_allow_html=True,
+    )
+
+    # Session state for chat history
+    if "xai_chat_history" not in st.session_state:
+        st.session_state.xai_chat_history = []
+
+    # Chat container using native Streamlit chat API (no raw HTML)
+    chat_box = st.container(height=350, border=False)
+    with chat_box:
+        if not st.session_state.xai_chat_history:
+            st.caption("Ask about latency, packet loss, congestion, routing decisions, traffic splits, events, or model predictions. Examples: *What is the current latency?* · *Show routing status* · *Any active events?*")
+        for msg in st.session_state.xai_chat_history:
+            with st.chat_message("user" if msg["role"] == "user" else "assistant"):
+                st.write(msg["content"])
+
+    # Input row
+    user_query = st.chat_input("e.g. What is the current packet loss?", key="xai_chat_input")
+
+    if user_query and user_query.strip():
+        st.session_state.xai_chat_history.append({"role": "user", "content": user_query.strip()})
+        reply = _generate_chatbot_reply(user_query.strip(), sim, flow_id, xai_data)
+        st.session_state.xai_chat_history.append({"role": "assistant", "content": reply})
+        st.rerun()
+
+
+# ──────────────────────────────────────────────────────────────────
+# Chatbot Reply Engine — data-driven from live simulation state
+# ──────────────────────────────────────────────────────────────────
+def _generate_chatbot_reply(query, sim, flow_id, xai_data):
+    """Parse the user's query and return a data-driven answer from the simulator."""
+    q = query.lower().strip()
+
+    # Aggregate metrics
+    avg_loss, avg_util, total_thr, peak_cong = sim.get_aggregate_metrics()
+    current_time = sim.time_step * 2.0
+    flow = sim.flows.get(flow_id, {})
+    paths_info = flow.get("paths", [])
+
+    # ── Latency queries ──
+    if any(kw in q for kw in ["latency", "delay", "response time", "rtt"]):
+        if paths_info:
+            telem = sim.get_path_telemetry(paths_info[0]["path"])
+            path_lat = telem["latency"]
+            all_lats = [ls["latency"] for ls in sim.link_states.values()]
+            avg_lat = sum(all_lats) / len(all_lats) if all_lats else 0.0
+            min_lat = min(all_lats) if all_lats else 0.0
+            max_lat = max(all_lats) if all_lats else 0.0
+            status_text = "Latency is within healthy bounds." if path_lat < 50 else "Elevated latency detected on this path."
+            return (
+                f"Latency Report (t = {current_time:.0f}s):\n\n"
+                f"For the active path ({flow_id}), the end-to-end latency is {path_lat:.2f} ms.\n"
+                f"Across the entire network, the average latency is {avg_lat:.2f} ms, ranging from {min_lat:.2f} ms to {max_lat:.2f} ms.\n"
+                f"The selected route has {len(paths_info[0]['path'])-1} hops. {status_text}"
+            )
+        return f"There are no active paths for {flow_id}. Please start the simulator and inject traffic first."
+
+    # ── Packet loss queries ──
+    if any(kw in q for kw in ["packet loss", "loss", "drop", "dropped"]):
+        if xai_data:
+            sel = xai_data.get("candidates", [{}])[0]
+            status = "Loss is negligible, and no queue overflow is detected." if avg_loss < 1.0 else "Packet loss is elevated. Please check for congested links or active events."
+            return (
+                f"Packet Loss Report (t = {current_time:.0f}s):\n\n"
+                f"The network-wide average packet loss is {avg_loss:.4f}%.\n"
+                f"The cumulative loss for the selected path ({flow_id}) is {sel.get('packet_loss', 0):.2f}%.\n"
+                f"{status}"
+            )
+        return f"The average network packet loss is currently {avg_loss:.4f}%."
+
+    # ── Congestion queries ──
+    if any(kw in q for kw in ["congestion", "queue", "buffer", "utilization", "utilisation", "load"]):
+        congested_links = [(k, v) for k, v in sim.link_states.items() if v["queue"] > 0.5]
+        congested_links.sort(key=lambda x: x[1]["queue"], reverse=True)
+        reply = (
+            f"Congestion Report (t = {current_time:.0f}s):\n\n"
+            f"Peak network congestion is at {peak_cong:.1f}%.\n"
+            f"The overall network load (average utilization) is {avg_util:.1f}% with a total throughput of {total_thr:.2f} Mbps.\n"
+        )
+        if congested_links:
+            reply += "\nThe most congested links (queue > 50%) are:\n"
+            for (u, v), state in congested_links[:5]:
+                reply += f"- Link {u} to {v}: {state['queue']*100:.1f}% queue utilization, {state['throughput']:.1f} Mbps throughput.\n"
+        else:
+            reply += "\nThere are currently no links above 50% queue utilization."
+        return reply
+
+    # ── Routing / path queries ──
+    if any(kw in q for kw in ["routing", "route", "path", "decision", "split", "tier"]):
+        status = flow.get("status", "Idle")
+        reply = (
+            f"Routing Status (t = {current_time:.0f}s):\n\n"
+            f"Flow {flow_id} ({flow.get('src')} to {flow.get('dst')}) is currently {status}.\n"
+            f"It is pushing {flow.get('volume', 0)} Mbps of traffic across {len(paths_info)} active paths.\n"
+        )
+        for idx, pi in enumerate(paths_info):
+            telem = sim.get_path_telemetry(pi["path"])
+            path_str = ' -> '.join(str(n) for n in pi['path'])
+            reply += (
+                f"\nPath {idx+1} ({pi.get('type', 'primary')}): {path_str}\n"
+                f"This path carries {pi['weight']*100:.0f}% of the traffic with a latency of {telem['latency']:.2f} ms and an ML Cost of {telem['ml_cost']:.1f}.\n"
+            )
+        return reply
+
+    # ── Event queries ──
+    if any(kw in q for kw in ["event", "risk", "failure", "incident", "frs", "future risk"]):
+        upcoming = sim.event_repo.get_upcoming_events(current_time)
+        active = sim.event_repo.get_active_events(current_time)
+        if not upcoming and not active:
+            return (
+                f"Event Status (t = {current_time:.0f}s):\n\n"
+                f"There are no active or upcoming events detected. The network is in a stable state.\n"
+                f"The Future Risk Score (FRS) for the selected path is {xai_data.get('frs', 0):.2f}."
+            )
+        reply = f"Event Status (t = {current_time:.0f}s):\n\n"
+        if active:
+            reply += f"There are {len(active)} active events:\n"
+            for e in active:
+                reply += f"- {e['type'].replace('_',' ').title()} (Severity: {e['severity']:.2f}, Duration: {e['duration']}s)\n"
+        if upcoming:
+            upcoming_only = [e for e in upcoming if e not in active]
+            if upcoming_only:
+                reply += f"\nThere are {len(upcoming_only)} upcoming events:\n"
+                for e in upcoming_only:
+                    t_until = max(0, e['start_time'] - current_time)
+                    reply += f"- {e['type'].replace('_',' ').title()} starts in {t_until:.0f}s (Severity: {e['severity']:.2f})\n"
+        reply += f"\nCurrently, the FRS on the selected path is {xai_data.get('frs', 0):.2f}, adding a penalty of +{xai_data.get('penalty', 0):.0f}."
+        return reply
+
+    # ── Model / ML queries ──
+    if any(kw in q for kw in ["model", "ml", "prediction", "random forest", "machine learning", "cost prediction"]):
+        model_loaded = sim.model is not None
+        costs = [v["cost"] for v in sim.link_states.values()]
+        avg_cost = sum(costs) / len(costs) if costs else 0
+        min_cost = min(costs) if costs else 0
+        max_cost = max(costs) if costs else 0
+        loaded_str = "Yes (RandomForestRegressor)" if model_loaded else "No, using fallback formula."
+        return (
+            f"ML Model Status (t = {current_time:.0f}s):\n\n"
+            f"Is the ML model loaded? {loaded_str}\n"
+            f"Across all {len(costs)} links, the average predicted cost is {avg_cost:.2f} (ranging from {min_cost:.2f} to {max_cost:.2f}).\n"
+            f"{'The model continuously predicts routing costs each simulation step using queue utilization, delay, and packet loss features.' if model_loaded else 'The fallback formula calculates cost = 10 + (queue x 1000) + (latency x 5) + (loss x 5000).'}"
+        )
+
+    # ── Confidence / sustainability queries ──
+    if any(kw in q for kw in ["confidence", "sustainability", "score", "health"]):
+        return (
+            f"Decision Metrics (t = {current_time:.0f}s):\n\n"
+            f"The routing decision confidence is {xai_data.get('confidence', 0):.1f}%. {xai_data.get('confidence_expl', '')}\n"
+            f"The route sustainability index is {xai_data.get('sustainability', 0):.1f}%. {xai_data.get('sustainability_expl', '')}"
+        )
+
+    # ── Throughput queries ──
+    if any(kw in q for kw in ["throughput", "bandwidth", "mbps", "capacity"]):
+        top_links = sorted(sim.link_states.items(), key=lambda x: x[1]["throughput"], reverse=True)[:5]
+        reply = (
+            f"Throughput Report (t = {current_time:.0f}s):\n\n"
+            f"The total network throughput is {total_thr:.2f} Mbps with an average link utilization of {avg_util:.1f}%.\n"
+            f"The top 5 busiest links are:\n"
+        )
+        for (u, v), state in top_links:
+            util = (state["throughput"] / state["capacity"] * 100) if state["capacity"] > 0 else 0
+            reply += f"- Link {u} to {v}: {state['throughput']:.1f} / {state['capacity']:.0f} Mbps ({util:.1f}% utilization)\n"
+        return reply
+
+    # ── Summary / overview queries ──
+    if any(kw in q for kw in ["summary", "overview", "status", "report", "how is", "what's happening"]):
+        return (
+            f"Network Summary (t = {current_time:.0f}s):\n\n"
+            f"Average Packet Loss: {avg_loss:.4f}%\n"
+            f"Network Load: {avg_util:.1f}%\n"
+            f"Total Throughput: {total_thr:.2f} Mbps\n"
+            f"Peak Congestion: {peak_cong:.1f}%\n"
+            f"Decision Confidence: {xai_data.get('confidence', 0):.1f}%\n"
+            f"Sustainability: {xai_data.get('sustainability', 0):.1f}%\n"
+            f"Active flows: {sum(1 for f in sim.flows.values() if f.get('volume', 0) > 0)}\n"
+            f"Simulation time: t = {current_time:.0f}s ({sim.time_step} steps)"
+        )
+
+    # ── Fallback ──
+    return (
+        f"I can answer questions about: latency, packet loss, congestion, "
+        f"routing, events, model predictions, confidence, "
+        f"throughput, and network summary.\n\n"
+        f"Try asking: 'What is the current latency?' or 'Show routing status' or 'Any active events?'"
+    )

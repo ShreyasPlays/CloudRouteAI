@@ -100,7 +100,9 @@ def draw_enhanced_movement_sim(current_time, routing_data, ml_data, runtime_data
                 animation: pulse 2s infinite;
             }}
             @keyframes pulse {{
-                0% {{ opacity: 1; }} 50% {{ opacity: 0.4; }} 100% {{ opacity: 1; }}
+                /* No opacity change — only box-shadow pulses to avoid dim/bright flicker */
+                0%, 100% {{ box-shadow: 0 0 6px #00d4ff; }}
+                50%       {{ box-shadow: 0 0 18px #00d4ff; }}
             }}
             .title-text {{
                 color: #00d4ff; font-weight: bold; font-size: 14px;

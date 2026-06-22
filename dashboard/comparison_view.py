@@ -6,7 +6,7 @@ import theme_engine as te
 
 def draw_comparison():
     """Compare Base vs Adaptive Routing performance metrics with premium visuals."""
-    st.markdown("### ⚖️ Performance Benchmark (Base vs Adaptive)")
+    st.markdown("### Performance Benchmark (Base vs Adaptive)")
     
     metrics_data = load_processed_metrics()
     
@@ -61,51 +61,86 @@ def draw_comparison():
     for i, (m, imp) in enumerate(zip(metrics, improvements)):
         color = te.COLORS["accent_3"] if imp >= 0 else te.COLORS["danger"]
         arrow = "▲" if imp >= 0 else "▼"
-        icon = "📈" if imp >= 0 else "📉"
         with cols[i]:
             te.metric_card(
                 title=f"{m} Delta",
                 value=f"{arrow} {abs(imp):.1f}%",
-                icon=icon,
+                icon="",
                 color=color,
                 idx=i
             )
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    fig = go.Figure(data=[
-        go.Bar(name='Static (Base)', x=metrics, y=base_vals, marker_color=te.CHART_COLORS["muted"], opacity=0.8),
-        go.Bar(name='Adaptive (AI)', x=metrics, y=curr_vals, marker_color=te.CHART_COLORS["primary"])
-    ])
+    # Side-by-side graphs for proper scaling comparison
+    g_cols = st.columns(3)
     
-    layout = te.chart_theme()
-    layout.update(
-        barmode='group', height=400,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
-    )
-    fig.update_layout(layout)
-    st.plotly_chart(fig, use_container_width=True)
+    with g_cols[0]:
+        fig_lat = go.Figure(data=[
+            go.Bar(name='Static (Base)', x=['Base', 'Adaptive'], y=[base_vals[0], curr_vals[0]], marker_color=[te.CHART_COLORS["muted"], te.CHART_COLORS["primary"]])
+        ])
+        layout_lat = te.chart_theme()
+        layout_lat.update(title="Latency Comparison (ms)", height=320, showlegend=False)
+        fig_lat.update_layout(layout_lat)
+        st.plotly_chart(fig_lat, use_container_width=True)
+        try:
+            st.download_button(
+                "Download Latency Graph (PNG)",
+                data=fig_lat.to_image(format="png", width=600, height=400, scale=2),
+                file_name="latency_comparison.png",
+                mime="image/png",
+                key="dl_lat_png"
+            )
+        except Exception:
+            pass
 
-    try:
-        st.download_button(
-            "📥 Download Benchmark Graph (PNG)",
-            data=fig.to_image(format="png", width=1200, height=600, scale=2),
-            file_name="benchmark_graph.png",
-            mime="image/png",
-            key="dl_bench_png"
-        )
-    except Exception:
-        pass
+    with g_cols[1]:
+        fig_loss = go.Figure(data=[
+            go.Bar(name='Static (Base)', x=['Base', 'Adaptive'], y=[base_vals[1], curr_vals[1]], marker_color=[te.CHART_COLORS["muted"], te.CHART_COLORS["primary"]])
+        ])
+        layout_loss = te.chart_theme()
+        layout_loss.update(title="Packet Loss Comparison (%)", height=320, showlegend=False)
+        fig_loss.update_layout(layout_loss)
+        st.plotly_chart(fig_loss, use_container_width=True)
+        try:
+            st.download_button(
+                "Download Loss Graph (PNG)",
+                data=fig_loss.to_image(format="png", width=600, height=400, scale=2),
+                file_name="loss_comparison.png",
+                mime="image/png",
+                key="dl_loss_png"
+            )
+        except Exception:
+            pass
+
+    with g_cols[2]:
+        fig_thru = go.Figure(data=[
+            go.Bar(name='Static (Base)', x=['Base', 'Adaptive'], y=[base_vals[2], curr_vals[2]], marker_color=[te.CHART_COLORS["muted"], te.CHART_COLORS["primary"]])
+        ])
+        layout_thru = te.chart_theme()
+        layout_thru.update(title="Throughput Comparison (Mbps)", height=320, showlegend=False)
+        fig_thru.update_layout(layout_thru)
+        st.plotly_chart(fig_thru, use_container_width=True)
+        try:
+            st.download_button(
+                "Download Throughput Graph (PNG)",
+                data=fig_thru.to_image(format="png", width=600, height=400, scale=2),
+                file_name="throughput_comparison.png",
+                mime="image/png",
+                key="dl_thru_compare_png"
+            )
+        except Exception:
+            pass
 
 
 def draw_live_telemetry_chart():
     """Render persistent live session telemetry trends from the JSONL log file."""
     st.markdown("---")
-    st.markdown("### 🔴 Live Session Telemetry Trends")
+    st.markdown("### Live Session Telemetry Trends")
     st.markdown(
         "<p style='color:var(--text-muted); font-size:0.85rem; margin-top:-0.5rem;'>"
         "Real-time data recorded from every Live Simulator step. Persists across page refreshes. "
-        "Use the <b>🗑️ Clear Telemetry Log</b> button in the True LIVE Simulator tab to reset."
+        "Use the <b>Clear Telemetry Log</b> button in the True LIVE Simulator tab to reset."
         "</p>",
         unsafe_allow_html=True,
     )
@@ -114,8 +149,8 @@ def draw_live_telemetry_chart():
 
     if not records:
         st.info(
-            "💡 No live telemetry recorded yet. "
-            "Start the **⚡ True LIVE Simulator** tab, inject traffic, and press ▶️ Start."
+            "No live telemetry recorded yet. "
+            "Start the **True LIVE Simulator** tab, inject traffic, and press Start."
         )
         return
 
@@ -133,13 +168,13 @@ def draw_live_telemetry_chart():
 
     kpi_cols = st.columns(4)
     with kpi_cols[0]:
-        te.metric_card("Steps Recorded", str(total_steps), icon="📊", color=te.COLORS["accent_1"], idx=10)
+        te.metric_card("Steps Recorded", str(total_steps), icon="", color=te.COLORS["accent_1"], idx=10)
     with kpi_cols[1]:
-        te.metric_card("Peak Loss", f"{peak_loss:.2f}%", icon="📉", color=te.COLORS["danger"], idx=11)
+        te.metric_card("Peak Loss", f"{peak_loss:.2f}%", icon="", color=te.COLORS["danger"], idx=11)
     with kpi_cols[2]:
-        te.metric_card("Peak Throughput", f"{peak_thr:.1f} Mbps", icon="⚡", color=te.COLORS["success"], idx=12)
+        te.metric_card("Peak Throughput", f"{peak_thr:.1f} Mbps", icon="", color=te.COLORS["success"], idx=12)
     with kpi_cols[3]:
-        te.metric_card("Last Sim Time", f"{last_t:.0f} s", icon="⏱️", color=te.COLORS["accent_2"], idx=13)
+        te.metric_card("Last Sim Time", f"{last_t:.0f} s", icon="", color=te.COLORS["accent_2"], idx=13)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -203,11 +238,11 @@ def draw_live_telemetry_chart():
     try:
         img_bytes = fig.to_image(format="png", width=1200, height=600, scale=2)
         st.download_button(
-            label="📥 Download Graph (PNG)",
+            label="Download Graph (PNG)",
             data=img_bytes,
             file_name="live_telemetry_trends.png",
             mime="image/png",
             key="dl_live_log_img",
         )
     except Exception as e:
-        st.warning("⚠️ Image export requires `kaleido` package. (Error: " + str(e) + ")")
+        st.warning("Image export requires `kaleido` package. (Error: " + str(e) + ")")
